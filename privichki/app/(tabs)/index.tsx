@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { View, Text, TextInput, Button } from "react-native";
+import { View, Text, Button } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Link, router } from "expo-router";
 
 export default function HomeScreen() {
-  const [name, setName] = useState("");
   const [habits, setHabits] = useState<string[]>([]);
 
   useEffect(() => {
@@ -12,37 +12,43 @@ export default function HomeScreen() {
 
   async function loadHabits() {
     let data = await AsyncStorage.getItem("habits");
+
     if (data != null) {
       setHabits(JSON.parse(data));
     }
   }
 
-  async function addHabit() {
-    let newHabits = [...habits, name];
+  async function completeHabit(index) {
+    let newHabits = [...habits];
+    newHabits.splice(index);
     setHabits(newHabits);
     await AsyncStorage.setItem("habits", JSON.stringify(newHabits));
-    
-    setName("");
   }
 
   return (
     <View style={{ padding: 15, backgroundColor: "white", flex: 1 }}>
-      <Text style={{ fontSize: 18, fontWeight: "bold" }}>Трекер привычек</Text>
+      <Text style={{ fontSize: 18, fontWeight: "bold" }}>
+        Трекер привычек
+      </Text>
+      
+      <Link href="/add" style={{ marginTop: 15, color: "blue", fontWeight: "bold", borderWidth: 2, borderColor: "blue", width: 170, textAlign: "center", padding: 2  }}>
+        Добавить привычку
+      </Link>
 
-      <TextInput
-        placeholder="Введите привычку" value={name} onChangeText={setName} style={{ borderWidth: 1, marginTop: 15 }}
-      />
-
-      <View style={{ marginTop: 15 }}>
-        <Button title="Добавить" onPress={addHabit} />
-      </View>
-
-      <Text style={{ fontSize: 18, fontWeight: "bold" }}>Список привычек</Text>
+      <Text style={{ marginTop: 15, fontSize: 18, fontWeight: "bold" }}>
+        Список привычек
+      </Text>
 
       {habits.map((habit, index) => (
-        <Text key={index} style={{ borderWidth: 1, marginTop: 15, padding: 10 }}>
-          {index + 1}. {habit}
-        </Text>
+        <View key={index} style={{ borderWidth: 1, marginTop: 15, padding: 10, flexDirection: "row", justifyContent: "space-between",}}>
+          <Text>
+            {index + 1}. {habit}
+          </Text>
+
+            <View style={{ width: 120 }}>
+              <Button title="Выполнить" onPress={() => completeHabit(index)} />
+            </View>
+        </View>
       ))}
     </View>
   );
