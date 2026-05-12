@@ -1,12 +1,27 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, TextInput, Button } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function HomeScreen() {
   const [name, setName] = useState("");
   const [habits, setHabits] = useState<string[]>([]);
 
-  function addHabit() {
-    setHabits([...habits, name]);
+  useEffect(() => {
+    loadHabits();
+  }, []);
+
+  async function loadHabits() {
+    let data = await AsyncStorage.getItem("habits");
+    if (data != null) {
+      setHabits(JSON.parse(data));
+    }
+  }
+
+  async function addHabit() {
+    let newHabits = [...habits, name];
+    setHabits(newHabits);
+    await AsyncStorage.setItem("habits", JSON.stringify(newHabits));
+    
     setName("");
   }
 
